@@ -1,0 +1,9 @@
+# Your journal, your secret key, and your Python setup stay on your computer.
+instance/
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+*.db
+.DS_Store
