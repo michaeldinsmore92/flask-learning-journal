@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import entry_card, pagination %}
+
+{% block content %}
+<div class="layout">
+  <div class="main-column">
+    <h1>{{ 'Search results' if search else 'What I\'ve learned' }}</h1>
+
+    <form method="get" action="{{ url_for('entries.index') }}" class="search" role="search">
+      <label for="q">Search your entries</label>
+      <div class="search-row">
+        <input id="q" name="q" type="search" value="{{ search }}">
+        <button type="submit" class="button">Search</button>
+      </div>
+    </form>
+
+    {% if search %}
+      <p class="result-count">
+        {{ pager.total }} {{ 'entry matches' if pager.total == 1 else 'entries match' }} "{{ search }}".
+        <a href="{{ url_for('entries.index') }}">Show all entries</a>
+      </p>
+    {% endif %}
+
+    {% for entry in entries %}
+      {{ entry_card(entry) }}
+    {% else %}
+      <div class="empty">
+        {% if search %}
+          <p>Nothing matches that search yet. Try a shorter word.</p>
+        {% else %}
+          <p>No entries yet. What did you learn today?</p>
+          {% if current_user.is_authenticated %}
+            <p><a class="button" href="{{ url_for('entries.new') }}">Write your first entry</a></p>
+          {% endif %}
+        {% endif %}
+      </div>
+    {% endfor %}
+
+    {{ pagination(pager, 'entries.index', q=search or None) }}
+  </div>
+
+  <aside class="side-column" aria-labelledby="progress-heading">
+    <section class="panel">
+      <h2 id="progress-heading">My progress</h2>
+      <dl class="stats">
+        <div><dt>Entries</dt><dd>{{ stats.entries }}</dd></div>
+        <div><dt>Time spent learning</dt><dd>{{ stats.time }}</dd></div>
+        <div><dt>Current streak</dt><dd>{{ stats.streak }} day{{ '' if stats.streak == 1 else 's' }}</dd></div>
+      </dl>
+    </section>
+
+    {% set tag_list = tags | list %}
+    {% if tag_list %}
+      <section class="panel" aria-labelledby="tags-heading">
+        <h2 id="tags-heading">Tags</h2>
+        <ul class="tag-list">
+          {% for t in tag_list %}
+            <li><a class="tag" href="{{ url_for('entries.tag', slug=t.slug) }}">{{ t.name }} <span class="count">({{ t.entry_count }})</span></a></li>
+          {% endfor %}
+        </ul>
+      </section>
+    {% endif %}
+  </aside>
+</div>
+{% endblock %}

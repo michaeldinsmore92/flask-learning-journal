@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+
+{% block title %}Something went wrong · {% endblock %}
+
+{% block content %}
+<div class="form-page">
+  <h1>Something went wrong on my end</h1>
+  <p>Your entries are safe. Go back and try that again in a moment.</p>
+  <p><a class="button" href="{{ url_for('entries.index') }}">Go to all entries</a></p>
+</div>
+{% endblock %}

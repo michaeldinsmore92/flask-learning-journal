@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ entry.title }} · {% endblock %}
+
+{% block content %}
+<article class="entry">
+  <p class="back"><a href="{{ url_for('entries.index') }}">Back to all entries</a></p>
+  <h1>{{ entry.title }}</h1>
+
+  <dl class="entry-facts">
+    <div><dt>Date</dt><dd><time datetime="{{ entry.learned_on.isoformat() }}">{{ entry.learned_on.strftime('%B') }} {{ entry.learned_on.day }}, {{ entry.learned_on.year }}</time></dd></div>
+    <div><dt>Time spent</dt><dd>{{ entry.minutes | minutes }}</dd></div>
+  </dl>
+
+  <section aria-labelledby="learned-heading">
+    <h2 id="learned-heading">What I learned</h2>
+    <div class="prose">{{ entry.what_i_learned | markdown }}</div>
+  </section>
+
+  {% if entry.resources %}
+    <section aria-labelledby="resources-heading">
+      <h2 id="resources-heading">Resources to remember</h2>
+      <div class="prose">{{ entry.resources | markdown }}</div>
+    </section>
+  {% endif %}
+
+  {% set tags = entry.tags %}
+  {% if tags %}
+    <section aria-labelledby="tags-heading">
+      <h2 id="tags-heading">Tags</h2>
+      <ul class="tag-list">
+        {% for t in tags %}<li><a class="tag" href="{{ url_for('entries.tag', slug=t.slug) }}">{{ t.name }}</a></li>{% endfor %}
+      </ul>
+    </section>
+  {% endif %}
+
+  {% if current_user.is_authenticated %}
+    <div class="actions">
+      <a class="button" href="{{ url_for('entries.edit', slug=entry.slug) }}">Edit this entry</a>
+      <a class="button button-quiet" href="{{ url_for('entries.delete', slug=entry.slug) }}">Delete this entry</a>
+    </div>
+  {% endif %}
+</article>
+{% endblock %}

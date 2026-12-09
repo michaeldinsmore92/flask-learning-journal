@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import entry_card, pagination %}
+
+{% block title %}{{ tag.name }} · {% endblock %}
+
+{% block content %}
+<p class="back"><a href="{{ url_for('entries.index') }}">Back to all entries</a></p>
+<h1>Tagged "{{ tag.name }}"</h1>
+<p class="result-count">{{ pager.total }} {{ 'entry' if pager.total == 1 else 'entries' }}</p>
+
+{% for entry in entries %}
+  {{ entry_card(entry) }}
+{% endfor %}
+
+{{ pagination(pager, 'entries.tag', slug=tag.slug) }}
+{% endblock %}

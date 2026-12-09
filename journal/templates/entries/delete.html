@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+
+{% block title %}Delete entry · {% endblock %}
+
+{% block content %}
+<div class="form-page">
+  <h1>Delete "{{ entry.title }}"?</h1>
+  <p>This removes the entry for good. If you want a copy first, use <a href="{{ url_for('entries.export') }}">Export</a> to download your whole journal.</p>
+
+  <form method="post">
+    {{ form.hidden_tag() }}
+    <div class="actions">
+      <button type="submit" class="button button-danger">Yes, delete it</button>
+      <a class="button button-quiet" href="{{ url_for('entries.detail', slug=entry.slug) }}">No, keep it</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

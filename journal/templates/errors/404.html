@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+
+{% block title %}Page not found · {% endblock %}
+
+{% block content %}
+<div class="form-page">
+  <h1>That page isn't here</h1>
+  <p>The entry may have been deleted, or the address may have a typo.</p>
+  <p><a class="button" href="{{ url_for('entries.index') }}">Go to all entries</a></p>
+</div>
+{% endblock %}

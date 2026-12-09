@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import field, error_summary %}
+
+{% block title %}{{ 'Edit entry' if entry else 'New entry' }} · {% endblock %}
+
+{% block content %}
+<div class="form-page">
+  <h1>{{ 'Edit "' ~ entry.title ~ '"' if entry else 'New journal entry' }}</h1>
+  {{ error_summary(form) }}
+
+  <form method="post" novalidate>
+    {{ form.hidden_tag() }}
+    {{ field(form.title) }}
+    <div class="field-pair">
+      {{ field(form.learned_on) }}
+      {{ field(form.minutes) }}
+    </div>
+    {{ field(form.what_i_learned, rows=8) }}
+    {{ field(form.resources, rows=4) }}
+    {{ field(form.tags) }}
+
+    <div class="actions">
+      <button type="submit" class="button">{{ 'Save changes' if entry else 'Save entry' }}</button>
+      <a class="button button-quiet" href="{{ url_for('entries.detail', slug=entry.slug) if entry else url_for('entries.index') }}">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

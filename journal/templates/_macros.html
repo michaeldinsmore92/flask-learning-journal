@@ -1,0 +1,66 @@
+{# One form field, with its label, hint, and any error, all connected for screen readers. #}
+{% macro field(f, rows=None) %}
+  {% set described = [] %}
+  {% if f.description %}{% set _ = described.append(f.id ~ '-hint') %}{% endif %}
+  {% if f.errors %}{% set _ = described.append(f.id ~ '-error') %}{% endif %}
+  <div class="field{{ ' has-error' if f.errors }}">
+    <label for="{{ f.id }}">{{ f.label.text }}{% if f.flags.required %} <span class="required">(required)</span>{% endif %}</label>
+    {% if f.description %}
+      <p class="hint" id="{{ f.id }}-hint">{{ f.description }}</p>
+    {% endif %}
+    {% if f.errors %}
+      <p class="error-text" id="{{ f.id }}-error"><span class="error-label">Error:</span> {{ f.errors[0] }}</p>
+    {% endif %}
+    {% set attrs = {} %}
+    {% if described %}{% set _ = attrs.update({'aria-describedby': described | join(' ')}) %}{% endif %}
+    {% if f.errors %}{% set _ = attrs.update({'aria-invalid': 'true'}) %}{% endif %}
+    {% if rows %}{% set _ = attrs.update({'rows': rows}) %}{% endif %}
+    {{ f(**attrs) }}
+  </div>
+{% endmacro %}
+
+{# A list of the problems at the top of the form, each one a link to its field. #}
+{% macro error_summary(form) %}
+  {% set problems = [] %}
+  {% for f in form if f.errors and f.type != 'CSRFTokenField' %}{% set _ = problems.append(f) %}{% endfor %}
+  {% if problems %}
+    <div class="error-summary" role="alert">
+      <h2>Please fix {{ 'this' if problems | length == 1 else 'these ' ~ (problems | length) ~ ' things' }}</h2>
+      <ul>
+        {% for f in problems %}
+          <li><a href="#{{ f.id }}">{{ f.label.text }}: {{ f.errors[0] }}</a></li>
+        {% endfor %}
+      </ul>
+    </div>
+  {% endif %}
+{% endmacro %}
+
+{% macro entry_card(entry) %}
+  <article class="entry-card">
+    <h2><a href="{{ url_for('entries.detail', slug=entry.slug) }}">{{ entry.title }}</a></h2>
+    <p class="meta">
+      <time datetime="{{ entry.learned_on.isoformat() }}">{{ entry.learned_on.strftime('%B') }} {{ entry.learned_on.day }}, {{ entry.learned_on.year }}</time>
+      · {{ entry.minutes | minutes }}
+    </p>
+    {% set tags = entry.tags %}
+    {% if tags %}
+      <ul class="tag-list" aria-label="Tags">
+        {% for t in tags %}<li><a class="tag" href="{{ url_for('entries.tag', slug=t.slug) }}">{{ t.name }}</a></li>{% endfor %}
+      </ul>
+    {% endif %}
+  </article>
+{% endmacro %}
+
+{% macro pagination(pager, endpoint) %}
+  {% if pager.pages > 1 %}
+    <nav class="pagination" aria-label="Pages">
+      {% if pager.page > 1 %}
+        <a href="{{ url_for(endpoint, page=pager.page - 1, **kwargs) }}">Newer entries</a>
+      {% endif %}
+      <span>Page {{ pager.page }} of {{ pager.pages }}</span>
+      {% if pager.page < pager.pages %}
+        <a href="{{ url_for(endpoint, page=pager.page + 1, **kwargs) }}">Older entries</a>
+      {% endif %}
+    </nav>
+  {% endif %}
+{% endmacro %}
